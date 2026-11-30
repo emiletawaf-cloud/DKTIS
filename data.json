@@ -921,6 +921,14 @@
         },
         {
           "id": "49lt7o3",
+          "label": "Tahany",
+          "amount": 600,
+          "paidBy": "tamer",
+          "split": [],
+          "private": false
+        },
+        {
+          "id": "vpqt4iz",
           "label": "",
           "amount": 0,
           "paidBy": "tawaf",
@@ -953,5 +961,5 @@
       }
     }
   },
-  "savedAt": 1795017232973
+  "savedAt": 1796042720835
 }
