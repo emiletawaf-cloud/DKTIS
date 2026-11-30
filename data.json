@@ -950,12 +950,16 @@
           {
             "id": "dcz1kn7",
             "note": "1",
-            "amount": 140
+            "amount": 138.69,
+            "from": 35,
+            "to": 80
           },
           {
             "id": "umkb8gi",
             "note": "2",
-            "amount": 145
+            "amount": 144.86,
+            "from": 33,
+            "to": 80
           },
           {
             "id": "5e3uzng",
@@ -978,5 +982,5 @@
       }
     }
   },
-  "savedAt": 1796042978394
+  "savedAt": 1796050642702
 }
