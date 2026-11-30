@@ -289,7 +289,10 @@ a.btn.wa{background:#25D366;border-color:#25D366;color:#06301A}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .evbox{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 .evtot{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
-.evrow{display:grid;grid-template-columns:1fr 110px auto;gap:6px;align-items:center}
+.evrow{display:grid;grid-template-columns:1fr 108px auto;grid-template-areas:"note amt del" "pct pct pct" "kwh kwh kwh";gap:6px;align-items:center;padding:8px;border-radius:8px;background:var(--sunk)}
+.evrow>[data-k="note"]{grid-area:note}.evrow>[data-k="amount"]{grid-area:amt}.evrow>[data-delev]{grid-area:del}.evrow>.pctin{grid-area:pct}.evrow>.evkwh{grid-area:kwh}
+.pctin{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.pctin input{width:64px;padding:7px 6px;text-align:center}.pctin::before{content:"Battery";margin-right:2px}
+.evkwh{font-size:11.5px;color:var(--muted);margin-top:-2px}
 .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .ach.static{cursor:default}.ach.static:hover{background:transparent}
 .xclose{all:unset;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}
@@ -429,6 +432,10 @@ let dirty=false,saving=false,saveTimer=null,lastSaved="";
 /* ---------- calculation ---------- */
 function emptyMonth(id){return {id,meters:{},gas:{},other:0,stairs:0,garage:0,elevator:cfg?cfg.elevatorDefault:550,shared:[],adjustments:[],note:""}}
 
+const KODE={price:104.79/26.4,per:26.4/34}; /* from the Charge calculator: Kode EGP per kWh, kWh per 1% */
+function evRate(id){const e=(cfg&&cfg.evRate)||{};return {price:+e.price>0?+e.price:KODE.price,per:+((e.perPct||{})[id])>0?+e.perPct[id]:KODE.per}}
+function evCalc(id,from,to){const r=evRate(id);return (to>from)?{kwh:(to-from)*r.per,amt:r2((to-from)*r.per*r.price)}:null}
+const hasPct=x=>x.from!==""&&x.from!=null&&x.to!==""&&x.to!=null&&+x.to>+x.from;
 function evItemsOf(m,id){return ((m.evItems||{})[id]||[])}
 function evTotalOf(m,id){return r2(r2((m.ev||{})[id])+evItemsOf(m,id).reduce((t,x)=>t+r2(x.amount),0))}
 function compute(m,opening){
@@ -457,7 +464,7 @@ function compute(m,opening){
   if(sRest) A.forEach(a=>add(a.id,"Stairs meter, 1/"+n,sRest/n,(tIn&&T?fmt(S)+" − "+fmt(T)+" Tamer = "+fmt(sRest):fmt(sRest))+" ÷ "+n,"elec","stairs share"));
   [["kozman",evK],["tawaf",evT]].forEach(([id,v])=>{if(per[id])per[id].charges.push({label:"Electric car charging",amt:r2(v),cat:"ev",short:"car charging",
     detail:!v?"No car charging this month":(()=>{const it=evItemsOf(m,id).filter(x=>r2(x.amount)),lump=r2((m.ev||{})[id]);
-      const parts=[];if(lump)parts.push(fmt(lump)+(it.length?" lump sum":""));it.forEach(x=>parts.push((x.note?x.note+" ":"")+fmt(x.amount)));
+      const parts=[];if(lump)parts.push(fmt(lump)+(it.length?" lump sum":""));it.forEach(x=>parts.push((x.note?x.note+" ":"")+(hasPct(x)?x.from+"→"+x.to+"% ":"")+fmt(x.amount)));
       return (parts.length>1?parts.join(" + ")+" = "+fmt(v)+" · ":"")+"Taken out of the "+fmt(G)+" garage bill"})()})});
   if(gRest) A.forEach(a=>add(a.id,"Garage meter, 1/"+n,gRest/n,(evTot?fmt(G)+" − "+fmt(evTot)+" car charging = "+fmt(gRest):fmt(gRest))+" ÷ "+n,"elec","garage share"));
   if(O) A.forEach(a=>add(a.id,"Other meter (49000), 1/"+n,O/n,fmt(O)+" ÷ "+n,"elec","other meter share"));
@@ -799,7 +806,11 @@ function render(){
   <div class="evgrid">${["kozman","tawaf"].filter(id=>A.some(a=>a.id===id)).map(id=>{const a=A.find(q=>q.id===id);return `<div class="evbox">
     <div class="panel-head"><h3>${esc(a.name)} · electric car</h3><span class="evtot" id="evtot_${id}">Total ${fmt(evTotalOf(m,id))}</span></div>
     <div class="field"><label for="ev_${id}">Lump sum (optional)</label>${numIn("ev_"+id,(m.ev||{})[id],"ev."+id)}</div>
-    <div class="rows">${evItemsOf(m,id).map((x,i)=>`<div class="evrow"><input type="text" id="evn_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="note" value="${esc(x.note||"")}" placeholder="e.g. 3 Nov" aria-label="Charge note"><input type="number" step="0.01" inputmode="decimal" id="eva_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="amount" value="${x.amount?r2(x.amount):""}" placeholder="0.00" aria-label="Charge amount"><button class="ghost" data-delev="${id}:${i}" aria-label="Remove charge">Remove</button></div>`).join("")}</div>
+    <div class="rows">${evItemsOf(m,id).map((x,i)=>`<div class="evrow"><input type="text" id="evn_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="note" value="${esc(x.note||"")}" placeholder="3 Nov" aria-label="Charge note">
+      <span class="pctin"><input type="number" min="0" max="100" step="1" inputmode="numeric" id="evf_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="from" value="${x.from??""}" placeholder="from" aria-label="Battery from %"><span>→</span><input type="number" min="0" max="100" step="1" inputmode="numeric" id="evt_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="to" value="${x.to??""}" placeholder="to" aria-label="Battery to %"><span>%</span></span>
+      <input type="number" step="0.01" inputmode="decimal" id="eva_${id}_${i}" data-ev-apt="${id}" data-ev-i="${i}" data-k="amount" value="${x.amount?r2(x.amount):""}" placeholder="EGP" aria-label="Charge amount">
+      <button class="ghost" data-delev="${id}:${i}" aria-label="Remove charge">×</button>
+      <span class="evkwh" id="evk_${id}_${i}">${hasPct(x)?"≈ "+evCalc(id,+x.from,+x.to).kwh.toFixed(1)+" kWh at Kode rate":"Enter % from → to, or just the amount"}</span></div>`).join("")}</div>
     <div class="bar"><button data-addev="${id}">Add a charge</button></div></div>`}).join("")}</div>
   ${evTotalOf(m,"kozman")+evTotalOf(m,"tawaf")>r2(m.garage)&&r2(m.garage)?`<div class="pill warn">Car charging is more than the garage bill</div>`:""}</section>`;
   h+=`<section class="panel"><div class="panel-head"><h2>Gas</h2><span class="muted" style="font-size:13px">100% to each apartment, nothing shared</span></div><div class="grid">
@@ -868,6 +879,10 @@ function settingsHTML(){
     </div>
     <p class="muted" style="margin:0;font-size:13px">Tamer's own bill and the car charging are paid only by their owners. What's left of the stairs and garage bills is split ÷ ${A.length}.</p>
     <label class="check" style="margin-left:0"><input type="checkbox" id="tin" data-cfg="tamerInStairs"${cfg.tamerInStairs!==false?" checked":""}> Tamer's bill is part of the stairs meter (take it out before splitting)</label>
+    <h3>Car charging rate</h3>
+    <p class="muted" style="margin:0;font-size:13px">Used when you enter a charge as battery % from → to. Defaults come from your Kode receipt (104.79 EGP for 26.4 kWh, 34% of battery).</p>
+    <div class="grid"><div class="field"><label for="evr_price">EGP per kWh</label><input type="number" step="0.001" id="evr_price" data-cfg="evRate.price" value="${evRate("kozman").price.toFixed(3)}"></div>
+      ${["kozman","tawaf"].map(id=>`<div class="field"><label for="evr_${id}">kWh per 1% · ${esc((A.find(a=>a.id===id)||{}).name||id)}'s car</label><input type="number" step="0.001" id="evr_${id}" data-cfg="evRate.perPct.${id}" value="${evRate(id).per.toFixed(3)}"></div>`).join("")}</div>
     <h3>Monthly credits</h3>
     <p class="muted" style="margin:0;font-size:13px">Added automatically to every month from the start month on. Skip a single month from that month's Credits and payments.</p>
     <div class="rows">${recList().map((rc,i)=>`<div class="row adj" style="grid-template-columns:minmax(100px,1fr) minmax(90px,1fr) minmax(120px,1.4fr) minmax(110px,1fr) auto">
@@ -908,7 +923,11 @@ document.addEventListener("input",e=>{
   if(t.id==="monthSel"||t.id==="pubSel") return;
   if(t.dataset.path){const v=t.type==="number"?r2(t.value):t.value;setPath(months[cur],t.dataset.path,v);
     if(t.dataset.path.startsWith("ev.")){const id=t.dataset.path.slice(3),el=document.getElementById("evtot_"+id);if(el)el.textContent="Total "+fmt(evTotalOf(months[cur],id))}touch(false)}
-  else if(t.dataset.evApt){const mm=months[cur];mm.evItems=mm.evItems||{};const it=mm.evItems[t.dataset.evApt][+t.dataset.evI];it[t.dataset.k]=t.dataset.k==="amount"?r2(t.value):t.value;
+  else if(t.dataset.evApt){const mm=months[cur];mm.evItems=mm.evItems||{};const id=t.dataset.evApt,i=+t.dataset.evI,it=mm.evItems[id][i],k=t.dataset.k;
+    if(k==="from"||k==="to"){it[k]=t.value===""?"":Math.max(0,Math.min(100,+t.value));const kk=document.getElementById(`evk_${id}_${i}`);
+      if(hasPct(it)){const c=evCalc(id,+it.from,+it.to);it.amount=c.amt;const a=document.getElementById(`eva_${id}_${i}`);if(a)a.value=c.amt;if(kk)kk.textContent="≈ "+c.kwh.toFixed(1)+" kWh at Kode rate"}
+      else if(kk)kk.textContent="Enter % from → to, or just the amount"}
+    else it[k]=k==="amount"?r2(t.value):t.value;
     const el=document.getElementById("evtot_"+t.dataset.evApt);if(el)el.textContent="Total "+fmt(evTotalOf(mm,t.dataset.evApt));touch(false)}
   else if(t.dataset.arr){const it=months[cur][t.dataset.arr][+t.dataset.i];it[t.dataset.k]=t.type==="checkbox"?t.checked:t.type==="number"?r2(t.value):t.value;touch(false)}
   else if(t.dataset.cfg){const v=t.type==="checkbox"?t.checked:t.type==="number"?r2(t.value):t.value;setPath(cfg,t.dataset.cfg,v);touchCfg(false)}
