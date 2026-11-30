@@ -943,7 +943,7 @@
       ],
       "ev": {
         "tawaf": 0,
-        "kozman": 100
+        "kozman": 0
       },
       "evItems": {
         "tawaf": [
@@ -954,12 +954,29 @@
           },
           {
             "id": "umkb8gi",
+            "note": "2",
+            "amount": 145
+          },
+          {
+            "id": "5e3uzng",
             "note": "",
             "amount": 0
+          }
+        ],
+        "kozman": [
+          {
+            "id": "4bffalb",
+            "note": "1",
+            "amount": 100
+          },
+          {
+            "id": "rpmdai8",
+            "note": "2",
+            "amount": 100
           }
         ]
       }
     }
   },
-  "savedAt": 1796042720835
+  "savedAt": 1796042978394
 }
