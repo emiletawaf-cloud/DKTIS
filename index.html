@@ -293,6 +293,9 @@ a.btn.wa{background:#25D366;border-color:#25D366;color:#06301A}
 .evrow>[data-k="note"]{grid-area:note}.evrow>[data-k="amount"]{grid-area:amt}.evrow>[data-delev]{grid-area:del}.evrow>.pctin{grid-area:pct}.evrow>.evkwh{grid-area:kwh}
 .pctin{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.pctin input{width:64px;padding:7px 6px;text-align:center}.pctin::before{content:"Battery";margin-right:2px}
 .evkwh{font-size:11.5px;color:var(--muted);margin-top:-2px}
+.chip-sync{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:0 4px 16px rgba(0,0,0,.12);cursor:default}
+.chip-sync.warn{color:var(--owe);border-color:var(--owe)}.chip-sync.live{color:var(--credit);border-color:var(--credit)}
+.chip-sync.err{color:#fff;background:var(--danger);border-color:var(--danger);cursor:pointer}
 .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .ach.static{cursor:default}.ach.static:hover{background:transparent}
 .xclose{all:unset;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}
@@ -320,6 +323,7 @@ body{margin:0}
   <main id="app" class="stmt"><div class="notice">Loading the building statements…</div></main>
 </div>
 <div class="toast" id="toast" hidden></div>
+<button class="chip-sync" id="syncChip" hidden type="button">Saved ✓</button>
 
 <script>
 (function(){
@@ -395,7 +399,16 @@ const downloads={save:async({filename,data})=>{
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return {status:"saved"}}};
 let remoteAt=0, draftAt=0, remoteOk=false;
 function store(at){try{localStorage.setItem(KEY,JSON.stringify({settings:cfg,months,savedAt:at}))}catch(e){toast("Couldn't keep your changes in this browser. Download data.json now.")}}
-function persist(){draftAt=Date.now();store(draftAt);const p=$("#syncPill");if(p){p.className="pill warn";p.textContent=ghOn()?"Not saved yet":"Changes not uploaded yet"}}
+function syncUI(state){/* state: dirty|saving|saved|error|offline */
+  const txt={dirty:"Unsaved changes…",saving:"Saving…",saved:"Saved ✓",error:"Not saved · tap to retry",offline:"Changes not uploaded yet"}[state];
+  const cls={dirty:"warn",saving:"",saved:"live",error:"err",offline:"warn"}[state];
+  const p=$("#syncPill");if(p){p.className="pill "+(cls==="err"?"warn":cls);p.textContent=txt}
+  const c=$("#syncChip");if(c){c.className="chip-sync "+cls;c.textContent=txt;c.hidden=false;clearTimeout(syncUI.t);if(state==="saved")syncUI.t=setTimeout(()=>{c.hidden=true},2500)}}
+let autoT=null;
+function persist(){draftAt=Date.now();store(draftAt);
+  if(ghOn()){syncUI("dirty");clearTimeout(autoT);autoT=setTimeout(()=>ghSave("Auto-save",true),3000)}else syncUI("offline")}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ghOn()&&draftAt>remoteAt){clearTimeout(autoT);ghSave("Auto-save",true)}});
+window.addEventListener("beforeunload",e=>{if(ghOn()&&draftAt>remoteAt){e.preventDefault();e.returnValue=""}});
 /* ---------- GitHub save ---------- */
 const GH_KEY="dktis-github";
 function ghCfg(){let g={};try{g=JSON.parse(localStorage.getItem(GH_KEY)||"{}")}catch(e){}
@@ -412,16 +425,20 @@ async function ghReq(method,body){const g=ghCfg();
   return r.json()}
 async function ghGet(){const j=await ghReq("GET");return {sha:j.sha,data:JSON.parse(b64d(j.content))}}
 let ghBusy=false;
-async function ghSave(reason){
-  if(!ghOn()||ghBusy)return false;ghBusy=true;const p=$("#syncPill");if(p){p.className="pill";p.textContent="Saving…"}
+async function ghSave(reason,quiet){
+  if(!ghOn())return false;
+  if(ghBusy){clearTimeout(autoT);autoT=setTimeout(()=>ghSave(reason,quiet),1500);return false}
+  ghBusy=true;syncUI("saving");
   const at=Date.now();
   try{
     let sha=null;try{sha=(await ghGet()).sha}catch(e){if(e.status!==404)throw e}
     await ghReq("PUT",{message:(reason||"Update bills")+" ("+new Date(at).toLocaleString("en-GB")+")",content:b64e(JSON.stringify({settings:cfg,months,savedAt:at},null,2)),sha:sha||undefined,branch:ghCfg().branch});
-    remoteAt=at;draftAt=at;remoteOk=true;store(at);ghBusy=false;
-    const q=$("#syncPill");if(q){q.className="pill live";q.textContent="Saved to GitHub"}toast("Saved. The family link updates within a couple of minutes.");return true;
-  }catch(e){ghBusy=false;const q=$("#syncPill");if(q){q.className="pill warn";q.textContent="Not saved yet"}
-    toast(e.status===401||e.status===403?"GitHub refused the token. Check it in the Save to GitHub box.":e.status===404?"Repo not found. Check the owner and repo name.":"Couldn't reach GitHub. Try again.");return false}
+    remoteAt=at;remoteOk=true;ghBusy=false;
+    if(draftAt>at){clearTimeout(autoT);autoT=setTimeout(()=>ghSave("Auto-save",true),1500);syncUI("dirty")}  /* edits made while saving */
+    else{draftAt=at;store(at);syncUI("saved")}
+    if(!quiet)toast("Saved. The family link updates within a couple of minutes.");return true;
+  }catch(e){ghBusy=false;syncUI("error");
+    toast(e.status===401||e.status===403?"GitHub refused the token. Check it in the Save to GitHub box.":e.status===404?"Repo not found. Check the owner and repo name.":"Couldn't save to GitHub. Tap the red note to retry.");return false}
 }
 function lastBackupText(){let t=null;try{t=+localStorage.getItem(BKEY)}catch(e){}
   if(!t) return {txt:"No backup file saved yet",old:true};
@@ -858,7 +875,7 @@ function render(){
   const pend=draftAt>remoteAt, g=ghCfg();
   if(ghOn()){
     h+=`<section class="panel"><div class="panel-head"><h2>Save to GitHub</h2><span id="syncPill" class="pill ${pend?"warn":"live"}">${pend?"Not saved yet":"Saved to GitHub"}</span></div>
-      <p class="muted" style="margin:0;font-size:13px">Connected to <b>${esc(g.owner)}/${esc(g.repo)}</b>. Click Save when you finish entering bills. Marking someone as paid and tapping Done save on their own. The family link updates within a couple of minutes.</p>
+      <p class="muted" style="margin:0;font-size:13px">Connected to <b>${esc(g.owner)}/${esc(g.repo)}</b>. Changes save automatically 3 seconds after you stop typing, and again if you switch away or close the page. The family link updates within a couple of minutes. The button below is only a backup.</p>
       <div class="bar"><button class="primary" id="ghSaveBtn">Save to GitHub</button><button id="dlJson">Download data.json</button><button class="ghost" id="discard">Discard my changes</button><button class="ghost" id="ghOff" style="margin-left:auto">Disconnect</button></div></section>`;
   } else {
     h+=`<section class="panel"><div class="panel-head"><h2>Connect to GitHub</h2><span id="syncPill" class="pill ${pend?"warn":"live"}">${pend?"Changes not uploaded yet":remoteOk?"Up to date with GitHub":"Not on GitHub yet"}</span></div>
@@ -945,6 +962,7 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("button"); if(!t) return;
   const m=months[cur];
   if(t.dataset.view){const was=view;view=t.dataset.view;openApt=null;render();window.scrollTo(0,0);if(was==="edit"&&view==="stmt"&&ghOn()&&draftAt>remoteAt){clearTimeout(saveTimer);saveMonth();ghSave("Update bills")}return}
+  if(t.id==="syncChip"){if(ghOn()&&draftAt>remoteAt){clearTimeout(autoT);ghSave("Auto-save",true)}return}
   if(t.id==="ghSaveBtn"){clearTimeout(saveTimer);saveMonth();ghSave("Update bills");return}
   if(t.id==="ghOff"){const g=ghCfg();delete g.token;try{localStorage.setItem(GH_KEY,JSON.stringify(g))}catch(err){}render();toast("Disconnected. The token was removed from this browser.");return}
   if(t.id==="ghConnect"){
