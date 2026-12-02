@@ -949,7 +949,7 @@
           "id": "bbdfzqk",
           "apt": "tamer",
           "type": "credit",
-          "amount": 0,
+          "amount": 100,
           "note": ""
         }
       ],
@@ -1000,5 +1000,5 @@
       }
     }
   },
-  "savedAt": 1796198497282
+  "savedAt": 1796198522172
 }
