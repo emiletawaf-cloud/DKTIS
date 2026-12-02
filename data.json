@@ -958,6 +958,20 @@
           "type": "payment",
           "amount": 100,
           "note": "Hose ba2i"
+        },
+        {
+          "id": "abyve7q",
+          "apt": "nathalie",
+          "type": "payment",
+          "amount": 100,
+          "note": "Hose ba2i"
+        },
+        {
+          "id": "dmyolov",
+          "apt": "kozman",
+          "type": "payment",
+          "amount": 0,
+          "note": ""
         }
       ],
       "note": "",
@@ -1007,5 +1021,5 @@
       }
     }
   },
-  "savedAt": 1796198547338
+  "savedAt": 1796198564131
 }
