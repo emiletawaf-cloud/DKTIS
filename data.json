@@ -944,7 +944,15 @@
           "private": false
         }
       ],
-      "adjustments": [],
+      "adjustments": [
+        {
+          "id": "bbdfzqk",
+          "apt": "tamer",
+          "type": "payment",
+          "amount": 0,
+          "note": ""
+        }
+      ],
       "note": "",
       "skipRec": [
         "fadi-monthly"
@@ -992,5 +1000,5 @@
       }
     }
   },
-  "savedAt": 1796198458830
+  "savedAt": 1796198482103
 }
