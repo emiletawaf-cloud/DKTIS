@@ -937,8 +937,8 @@
         },
         {
           "id": "vpqt4iz",
-          "label": "",
-          "amount": 0,
+          "label": "Ma2asha",
+          "amount": 65,
           "paidBy": "tawaf",
           "split": [],
           "private": false
@@ -992,5 +992,5 @@
       }
     }
   },
-  "savedAt": 1796198438260
+  "savedAt": 1796198458830
 }
