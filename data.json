@@ -917,7 +917,7 @@
         "fadi": 35,
         "tamer": 35
       },
-      "other": 0,
+      "other": 30,
       "stairs": 0,
       "garage": 1500,
       "elevator": 550,
@@ -1031,5 +1031,5 @@
       }
     }
   },
-  "savedAt": 1796327610790
+  "savedAt": 1796327643927
 }
