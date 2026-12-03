@@ -979,7 +979,7 @@
         {
           "id": "h60fyw9",
           "apt": "tawaf",
-          "type": "payment",
+          "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
         }
@@ -1039,5 +1039,5 @@
       "tamerOwn": 1000
     }
   },
-  "savedAt": 1796331939926
+  "savedAt": 1796331945300
 }
