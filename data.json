@@ -907,7 +907,8 @@
       "meters": {
         "kozman": 2196,
         "tawaf": 1841,
-        "fadi": 978
+        "fadi": 978,
+        "nathalie": 427
       },
       "gas": {
         "kozman": 35,
@@ -1030,5 +1031,5 @@
       }
     }
   },
-  "savedAt": 1796327593769
+  "savedAt": 1796327610790
 }
