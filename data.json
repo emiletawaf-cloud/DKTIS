@@ -982,6 +982,13 @@
           "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
+        },
+        {
+          "id": "ia0idj3",
+          "apt": "tamer",
+          "type": "payment",
+          "amount": 0,
+          "note": ""
         }
       ],
       "note": "",
@@ -1039,5 +1046,5 @@
       "tamerOwn": 1000
     }
   },
-  "savedAt": 1796331945300
+  "savedAt": 1796331949058
 }
