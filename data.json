@@ -919,7 +919,7 @@
       },
       "other": 30,
       "stairs": 0,
-      "garage": 1500,
+      "garage": 2016,
       "elevator": 550,
       "shared": [
         {
@@ -1039,5 +1039,5 @@
       "tamerOwn": 1000
     }
   },
-  "savedAt": 1796327722397
+  "savedAt": 1796331907109
 }
