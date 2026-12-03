@@ -951,14 +951,14 @@
         {
           "id": "bbdfzqk",
           "apt": "tamer",
-          "type": "payment",
+          "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
         },
         {
           "id": "7uv18aq",
           "apt": "fadi",
-          "type": "payment",
+          "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
         },
@@ -1039,5 +1039,5 @@
       "tamerOwn": 1000
     }
   },
-  "savedAt": 1796331907109
+  "savedAt": 1796331936003
 }
