@@ -965,14 +965,14 @@
         {
           "id": "abyve7q",
           "apt": "nathalie",
-          "type": "payment",
+          "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
         },
         {
           "id": "dmyolov",
           "apt": "kozman",
-          "type": "payment",
+          "type": "credit",
           "amount": 100,
           "note": "Hose ba2i"
         },
@@ -1039,5 +1039,5 @@
       "tamerOwn": 1000
     }
   },
-  "savedAt": 1796331936003
+  "savedAt": 1796331939926
 }
