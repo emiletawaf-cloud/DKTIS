@@ -1055,8 +1055,17 @@
       "elevator": 550,
       "shared": [],
       "adjustments": [],
-      "note": ""
+      "note": "",
+      "evItems": {
+        "kozman": [
+          {
+            "id": "m640hq2",
+            "note": "",
+            "amount": 0
+          }
+        ]
+      }
     }
   },
-  "savedAt": 1796481228766
+  "savedAt": 1796481249691
 }
