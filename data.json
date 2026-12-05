@@ -1057,8 +1057,8 @@
         {
           "id": "qado990",
           "label": "",
-          "amount": 0,
-          "paidBy": "tawaf",
+          "amount": 300,
+          "paidBy": "tamer",
           "split": [],
           "private": false
         }
@@ -1073,5 +1073,5 @@
       }
     }
   },
-  "savedAt": 1796481303061
+  "savedAt": 1796481317202
 }
