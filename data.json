@@ -1044,7 +1044,19 @@
         ]
       },
       "tamerOwn": 1000
+    },
+    "2026-12": {
+      "id": "2026-12",
+      "meters": {},
+      "gas": {},
+      "other": 0,
+      "stairs": 0,
+      "garage": 0,
+      "elevator": 550,
+      "shared": [],
+      "adjustments": [],
+      "note": ""
     }
   },
-  "savedAt": 1796332021421
+  "savedAt": 1796481228766
 }
