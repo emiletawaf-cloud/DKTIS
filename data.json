@@ -1056,7 +1056,7 @@
       "shared": [
         {
           "id": "qado990",
-          "label": "",
+          "label": "Tahany",
           "amount": 300,
           "paidBy": "tamer",
           "split": [],
@@ -1073,5 +1073,5 @@
       }
     }
   },
-  "savedAt": 1796481321155
+  "savedAt": 1796481329026
 }
