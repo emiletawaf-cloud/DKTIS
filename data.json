@@ -1053,7 +1053,16 @@
       "stairs": 0,
       "garage": 0,
       "elevator": 550,
-      "shared": [],
+      "shared": [
+        {
+          "id": "qado990",
+          "label": "",
+          "amount": 0,
+          "paidBy": "tawaf",
+          "split": [],
+          "private": false
+        }
+      ],
       "adjustments": [],
       "note": "",
       "evItems": {
@@ -1064,5 +1073,5 @@
       }
     }
   },
-  "savedAt": 1796481291714
+  "savedAt": 1796481303061
 }
