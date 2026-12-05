@@ -1057,17 +1057,12 @@
       "adjustments": [],
       "note": "",
       "evItems": {
-        "kozman": [
-          {
-            "id": "m640hq2",
-            "note": "",
-            "amount": 6.16,
-            "from": 55,
-            "to": 57
-          }
-        ]
+        "kozman": []
+      },
+      "ev": {
+        "tawaf": 7
       }
     }
   },
-  "savedAt": 1796481269344
+  "savedAt": 1796481287700
 }
