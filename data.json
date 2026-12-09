@@ -996,13 +996,6 @@
           "type": "payment",
           "amount": 949.38,
           "note": "Paid November 2026"
-        },
-        {
-          "id": "jy4exi0",
-          "apt": "nathalie",
-          "type": "payment",
-          "amount": 431.38,
-          "note": "Paid November 2026"
         }
       ],
       "note": "",
@@ -1095,5 +1088,5 @@
       }
     }
   },
-  "savedAt": 1796803206717
+  "savedAt": 1796803265265
 }
