@@ -1085,7 +1085,15 @@
           "private": false
         }
       ],
-      "adjustments": [],
+      "adjustments": [
+        {
+          "id": "tlzy2c4",
+          "apt": "tamer",
+          "type": "payment",
+          "amount": 0,
+          "note": ""
+        }
+      ],
       "note": "",
       "evItems": {
         "kozman": []
@@ -1095,5 +1103,5 @@
       }
     }
   },
-  "savedAt": 1796803271103
+  "savedAt": 1796803302925
 }
