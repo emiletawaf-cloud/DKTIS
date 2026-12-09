@@ -989,6 +989,13 @@
           "type": "payment",
           "amount": 517,
           "note": "Garage"
+        },
+        {
+          "id": "g4j3kaq",
+          "apt": "fadi",
+          "type": "payment",
+          "amount": 949.38,
+          "note": "Paid November 2026"
         }
       ],
       "note": "",
@@ -1081,5 +1088,5 @@
       }
     }
   },
-  "savedAt": 1796481333053
+  "savedAt": 1796803194364
 }
