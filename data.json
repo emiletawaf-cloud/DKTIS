@@ -1088,7 +1088,7 @@
           "id": "k2byx40",
           "label": "Tahany",
           "amount": 600,
-          "paidBy": "tawaf",
+          "paidBy": "tamer",
           "split": [],
           "private": false
         }
@@ -1111,5 +1111,5 @@
       }
     }
   },
-  "savedAt": 1796997916417
+  "savedAt": 1796997920325
 }
