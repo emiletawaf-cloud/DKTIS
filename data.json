@@ -1003,6 +1003,13 @@
           "type": "payment",
           "amount": 431.38,
           "note": "Paid November 2026"
+        },
+        {
+          "id": "anrylno",
+          "apt": "kozman",
+          "type": "payment",
+          "amount": 2917.38,
+          "note": "Paid November 2026"
         }
       ],
       "note": "",
@@ -1119,5 +1126,5 @@
       }
     }
   },
-  "savedAt": 1796997924205
+  "savedAt": 1796997968637
 }
