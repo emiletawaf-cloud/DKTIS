@@ -1090,14 +1090,6 @@
           "private": false
         },
         {
-          "id": "7slb64j",
-          "label": "",
-          "amount": 0,
-          "paidBy": "tawaf",
-          "split": [],
-          "private": false
-        },
-        {
           "id": "k2byx40",
           "label": "Tahany",
           "amount": 600,
@@ -1132,5 +1124,5 @@
       }
     }
   },
-  "savedAt": 1797317663534
+  "savedAt": 1797317691409
 }
