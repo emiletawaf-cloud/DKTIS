@@ -1071,7 +1071,8 @@
       "meters": {},
       "gas": {
         "tawaf": 17,
-        "nathalie": 18
+        "nathalie": 18,
+        "kozman": 47
       },
       "other": 0,
       "stairs": 0,
@@ -1129,5 +1130,5 @@
       }
     }
   },
-  "savedAt": 1797317637833
+  "savedAt": 1797317647646
 }
