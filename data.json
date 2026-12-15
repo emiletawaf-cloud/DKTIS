@@ -1072,7 +1072,9 @@
       "gas": {
         "tawaf": 17,
         "nathalie": 18,
-        "kozman": 47
+        "kozman": 47,
+        "fadi": 29,
+        "tamer": 1
       },
       "other": 0,
       "stairs": 0,
@@ -1130,5 +1132,5 @@
       }
     }
   },
-  "savedAt": 1797317647646
+  "savedAt": 1797317659980
 }
