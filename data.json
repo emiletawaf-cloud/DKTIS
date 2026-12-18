@@ -1099,8 +1099,8 @@
         },
         {
           "id": "zk65y5f",
-          "label": "",
-          "amount": 0,
+          "label": "Towels",
+          "amount": 250,
           "paidBy": "tawaf",
           "split": [],
           "private": false
@@ -1124,5 +1124,5 @@
       }
     }
   },
-  "savedAt": 1797317691409
+  "savedAt": 1797580695862
 }
