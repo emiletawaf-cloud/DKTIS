@@ -1113,6 +1113,13 @@
           "type": "payment",
           "amount": 200,
           "note": ""
+        },
+        {
+          "id": "ynffb1y",
+          "apt": "nathalie",
+          "type": "payment",
+          "amount": 0,
+          "note": ""
         }
       ],
       "note": "",
@@ -1124,5 +1131,5 @@
       }
     }
   },
-  "savedAt": 1797580699974
+  "savedAt": 1797664603505
 }
