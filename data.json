@@ -1104,6 +1104,14 @@
           "paidBy": "tawaf",
           "split": [],
           "private": false
+        },
+        {
+          "id": "gr7o2j3",
+          "label": "Tahany",
+          "amount": 600,
+          "paidBy": "tamer",
+          "split": [],
+          "private": false
         }
       ],
       "adjustments": [
@@ -1131,5 +1139,5 @@
       }
     }
   },
-  "savedAt": 1797664630818
+  "savedAt": 1797857612582
 }
