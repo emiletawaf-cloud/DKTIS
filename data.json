@@ -1078,7 +1078,7 @@
       },
       "other": 0,
       "stairs": 0,
-      "garage": 500,
+      "garage": 0,
       "elevator": 550,
       "shared": [
         {
@@ -1147,5 +1147,5 @@
       ]
     }
   },
-  "savedAt": 1798026879244
+  "savedAt": 1798026890804
 }
