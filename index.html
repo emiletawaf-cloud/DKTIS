@@ -296,6 +296,18 @@ a.btn.wa{background:#25D366;border-color:#25D366;color:#06301A}
 .chip-sync{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:0 4px 16px rgba(0,0,0,.12);cursor:default}
 .chip-sync.warn{color:var(--owe);border-color:var(--owe)}.chip-sync.live{color:var(--credit);border-color:var(--credit)}
 .chip-sync.err{color:#fff;background:var(--danger);border-color:var(--danger);cursor:pointer}
+.etabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin:0 0 4px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.etabs::-webkit-scrollbar{display:none}
+.etab{flex:1 0 auto;justify-content:center;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+.etab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.etab .badge{font-style:normal;font-size:11px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;background:var(--sunk);color:var(--ink)}.etab.on .badge{background:var(--accent-ink);color:var(--accent)}
+.ebody{display:flex;flex-direction:column;gap:14px}
+.enav{display:flex;justify-content:space-between;gap:10px;margin-top:4px}.enav button{padding:10px 16px}
+.ebar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+.ebsum{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.ebsum span{font-size:11.5px;color:var(--muted)}.ebsum b{font-family:var(--f-mono);font-size:17px;color:var(--owe)}
+body.has-ebar .wrap{padding-bottom:110px}
+body.has-ebar .chip-sync{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+@media (max-width:620px){.ebody .grid{grid-template-columns:1fr 1fr}}
 .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .ach.static{cursor:default}.ach.static:hover{background:transparent}
 .xclose{all:unset;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}
@@ -443,7 +455,7 @@ async function ghSave(reason,quiet){
 function lastBackupText(){let t=null;try{t=+localStorage.getItem(BKEY)}catch(e){}
   if(!t) return {txt:"No backup file saved yet",old:true};
   const d=Math.floor((Date.now()-t)/86400000);return {txt:"Last backup file: "+(d<1?"today":d===1?"yesterday":d+" days ago"),old:d>30}}
-let cfg=null,months={},cur=null,view="stmt",openApt=null;
+let cfg=null,months={},cur=null,view="stmt",openApt=null,editTab=(()=>{try{return localStorage.getItem("dktis-tab")||"bills"}catch(e){return "bills"}})();
 let dirty=false,saving=false,saveTimer=null,lastSaved="";
 
 /* ---------- calculation ---------- */
@@ -788,7 +800,7 @@ function renderTop(){
       <button data-step="-1" aria-label="Previous month"${k<=0?" disabled":""}>&#8592;</button>
       <select id="monthSel" aria-label="Month">${ids.map(i=>`<option value="${i}"${i===cur?" selected":""}>${monthLabel(i)}</option>`).join("")}</select>
       <button data-step="1" aria-label="Next month"${k<0||k>=asc.length-1?" disabled":""}>&#8594;</button></div></div>
-    ${view==="edit"?`<button id="newMonth">New month</button><button class="primary" data-view="stmt">Done</button>`:""}`;
+    ${view==="edit"?`<button id="newMonth">New month</button>`:""}`;
 }
 
 function render(){
@@ -802,12 +814,14 @@ function render(){
   const s=compute(m,openingFor(cur));
   if(view==="stmt"){
     const ALL=allStatements();
+    document.body.classList.remove("has-ebar");
     app.innerHTML=`<section class="stmt">${stmtHTML(ALL[cur]||s,{editor:ghOn(),open:openApt,all:ALL})}</section>
       ${ghOn()?`<div class="bar"><button id="copyWa">Copy summary for WhatsApp</button></div>`:""}
       <footer class="foot"><span>DKTIS building${remoteAt?" · updated "+new Date(remoteAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</span><button class="hush" data-view="edit" aria-label="Manage bills">⋯</button></footer>`;
     return;
   }
   let h=``;
+  h+="\u0001bills\u0002";
   if(m.legacy){h+=`<section class="panel"><div class="panel-head"><h2>Imported from your spreadsheet</h2><span class="pill">Read only</span></div>
     <p class="muted" style="margin:0;font-size:13px">This month's charges come from Daktis Finances.xlsx exactly as they were billed. You can still add or fix credits and payments below.</p></section>`;}
   else{
@@ -817,9 +831,10 @@ function render(){
     <div class="field"><label for="m_tamer"><b>Tamer</b> · own bill, only he pays</label>${numIn("m_tamer",m.tamerOwn,"tamerOwn")}</div>
     <div class="field"><label for="m_other"><b>Other</b> · 49000</label>${numIn("m_other",m.other,"other")}</div>
   </div></section>`;
-  h+=`<section class="panel"><div class="panel-head"><h2>Garage and car charging</h2><span class="muted" style="font-size:13px">Car charging is taken out of the garage bill; the rest is split ÷ ${A.length}</span></div><div class="grid">
+  h+="\u0001bills\u0002";
+  h+=`<section class="panel"><div class="panel-head"><h2>Garage</h2><span class="muted" style="font-size:13px">Car charging (in the Car charging tab) comes out first; the rest is split ÷ ${A.length}</span></div><div class="grid">
     <div class="field"><label for="m_garage"><b>Garage bill</b></label>${numIn("m_garage",m.garage,"garage")}</div>
-  </div>
+  </div></section>\u0001car\u0002<section class="panel"><div class="panel-head"><h2>Car charging</h2><span class="muted" style="font-size:13px">Add each charge as it happens, by amount or battery %</span></div>
   <div class="evgrid">${["kozman","tawaf"].filter(id=>A.some(a=>a.id===id)).map(id=>{const a=A.find(q=>q.id===id);return `<div class="evbox">
     <div class="panel-head"><h3>${esc(a.name)} · electric car</h3><span class="evtot" id="evtot_${id}">Total ${fmt(evTotalOf(m,id))}</span></div>
     <div class="field"><label for="ev_${id}">Lump sum (optional)</label>${numIn("ev_"+id,(m.ev||{})[id],"ev."+id)}</div>
@@ -830,9 +845,11 @@ function render(){
       <span class="evkwh" id="evk_${id}_${i}">${hasPct(x)?"≈ "+evCalc(id,+x.from,+x.to).kwh.toFixed(1)+" kWh at Kode rate":"Enter % from → to, or just the amount"}</span></div>`).join("")}</div>
     <div class="bar"><button data-addev="${id}">Add a charge</button></div></div>`}).join("")}</div>
   ${evTotalOf(m,"kozman")+evTotalOf(m,"tawaf")>r2(m.garage)&&r2(m.garage)?`<div class="pill warn">Car charging is more than the garage bill</div>`:""}</section>`;
+  h+="\u0001bills\u0002";
   h+=`<section class="panel"><div class="panel-head"><h2>Gas</h2><span class="muted" style="font-size:13px">100% to each apartment, nothing shared</span></div><div class="grid">
     ${A.map(a=>`<div class="field"><label for="g_${a.id}"><b>${esc(a.name)}</b></label>${numIn("g_"+a.id,m.gas[a.id],"gas."+a.id)}</div>`).join("")}
   </div></section>`;
+  h+="\u0001bills\u0002";
   h+=`<section class="panel"><div class="panel-head"><h2>Elevator service</h2><span class="muted" style="font-size:13px">Both split ÷ ${A.length}</span></div><div class="grid">
     <div class="field"><label for="m_elev"><b>Monthly service fee</b></label>${numIn("m_elev",m.elevator,"elevator")}</div>
     <div class="field"><label for="m_elevx"><b>Additional fee</b> (if any)</label>${numIn("m_elevx",m.elevatorExtra,"elevatorExtra")}</div>
@@ -840,6 +857,7 @@ function render(){
   h+=`<section class="panel"><div class="panel-head"><h2>Water</h2><span class="muted" style="font-size:13px">Split ÷ ${A.length}, shown as its own line</span></div><div class="grid">
     <div class="field"><label for="m_water"><b>Water bill</b> (if any)</label>${numIn("m_water",m.water,"water")}</div>
   </div></section>`;
+  h+="\u0001expenses\u0002";
   h+=`<section class="panel"><div class="panel-head"><h2>Shared expenses</h2><button id="addExp">Add expense</button></div>
     <p class="muted" style="margin:0;font-size:13px">Soap, bulbs, a mop, a repair. Residents see these as "Others" without the details. Split across all ${A.length} unless you pick fewer. If someone other than you paid, they get the full amount as credit.</p><div class="rows">`;
   if(!(m.shared||[]).length) h+=`<div class="empty">No shared expenses this month.</div>`;
@@ -855,6 +873,7 @@ function render(){
   });
   h+=`</div></section>`;
   }
+  h+="\u0001credits\u0002";
   h+=`<section class="panel"><div class="panel-head"><h2>Credits and payments</h2><button id="addAdj">Add entry</button></div>
     <p class="muted" style="margin:0;font-size:13px">Money someone handed you (like Tamer's advances), something they paid for the building, or an extra charge. Unused credit carries to next month.</p><div class="rows">`;
   recList().filter(rc=>rc&&rc.apt&&(!rc.from||m.id>=rc.from)).forEach(rc=>{const a=cfg.apartments.find(q=>q.id===rc.apt);const skip=(m.skipRec||[]).includes(rc.id);
@@ -869,9 +888,12 @@ function render(){
       <button class="ghost" data-del="adjustments" data-i="${i}" aria-label="Remove">Remove</button></div>`;
   });
   h+=`</div></section>`;
+  h+="\u0001totals\u0002";
   h+=`<section class="panel"><div class="field"><label for="note"><b>Note to residents</b> (optional)</label><textarea id="note" data-path="note" placeholder="e.g. Garage bill was higher this month because of the pump repair.">${esc(m.note)}</textarea></div></section>`;
+  h+="\u0001totals\u0002";
   h+=`<section class="panel" id="preview"><div class="panel-head"><h2>Totals so far</h2><button class="primary" data-view="stmt">Done, show statement</button></div><div id="liveCards">${cardsHTML(s)}</div>
     <div class="bar"><button id="copyWa">Copy summary for WhatsApp</button><button class="ghost" id="delMonth" style="margin-left:auto">Delete this month</button></div></section>`;
+  h+="\u0001setup\u0002";
   const pend=draftAt>remoteAt, g=ghCfg();
   if(ghOn()){
     h+=`<section class="panel"><div class="panel-head"><h2>Save to GitHub</h2><span id="syncPill" class="pill ${pend?"warn":"live"}">${pend?"Not saved yet":"Saved to GitHub"}</span></div>
@@ -886,7 +908,25 @@ function render(){
       <div class="bar"><button class="primary" id="ghConnect">Connect</button><button id="dlJson">Download data.json</button><button id="loadBackup">Load a data file</button><input type="file" id="loadFile" accept=".json,application/json" hidden><button class="ghost" id="discard" style="margin-left:auto">Discard my changes</button></div></section>`;
   }
   h+=settingsHTML();
-  app.innerHTML=h;
+  /* ---- split into tabs ---- */
+  const parts={},bits=h.split(/\u0001(\w+)\u0002/);
+  for(let i=1;i<bits.length;i+=2)parts[bits[i]]=(parts[bits[i]]||"")+bits[i+1];
+  const nEv=["kozman","tawaf"].reduce((t,id)=>t+evItemsOf(m,id).filter(x=>r2(x.amount)).length+(r2((m.ev||{})[id])?1:0),0);
+  const billsDone=m.legacy?true:(A.some(a=>r2(m.meters[a.id]))||r2(m.stairs)||r2(m.garage));
+  const TABS=[
+    ["bills","Bills",billsDone?"✓":""],
+    ["expenses","Expenses",(m.shared||[]).length||""],
+    ["car","Car charging",nEv||""],
+    ["credits","Credits",((m.adjustments||[]).length+recurringFor(m).length)||""],
+    ["totals","Totals",""],
+    ["setup","Setup",""]].filter(t=>parts[t[0]]);
+  if(!TABS.some(t=>t[0]===editTab))editTab=TABS[0][0];
+  const due=r2(s.rows.filter(r=>!r.collector&&r.closing>0.004).reduce((t,r)=>t+r.closing,0));
+  app.innerHTML=`<nav class="etabs" id="etabs" aria-label="Sections">${TABS.map(([id,l,badge])=>`<button class="etab${id===editTab?" on":""}" data-etab="${id}" aria-current="${id===editTab}">${l}${badge!==""?`<i class="badge">${badge}</i>`:""}</button>`).join("")}</nav>
+    <div class="ebody">${parts[editTab]}</div>
+    <div class="ebar"><div class="ebsum"><span>To collect · ${esc(monthLabel(cur))}</span><b>${fmt(due)} EGP</b></div><button data-etab="totals">Totals</button><button class="primary" data-view="stmt">Done</button></div>`;
+  document.body.classList.add("has-ebar");
+  const on=document.querySelector(".etab.on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
 }
 function settingsHTML(){
   const A=cfg.apartments;
@@ -961,6 +1001,7 @@ document.addEventListener("keydown",e=>{const tg=e.target.tagName;if(tg==="INPUT
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button"); if(!t) return;
   const m=months[cur];
+  if(t.dataset.etab){editTab=t.dataset.etab;try{localStorage.setItem("dktis-tab",editTab)}catch(e){}render();const n=document.getElementById("etabs");if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+window.scrollY-8)});return}
   if(t.dataset.view){const was=view;view=t.dataset.view;openApt=null;render();window.scrollTo(0,0);if(was==="edit"&&view==="stmt"&&ghOn()&&draftAt>remoteAt){clearTimeout(saveTimer);saveMonth();ghSave("Update bills")}return}
   if(t.id==="syncChip"){if(ghOn()&&draftAt>remoteAt){clearTimeout(autoT);ghSave("Auto-save",true)}return}
   if(t.id==="ghSaveBtn"){clearTimeout(saveTimer);saveMonth();ghSave("Update bills");return}
