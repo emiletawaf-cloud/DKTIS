@@ -1132,10 +1132,17 @@
       ],
       "note": "",
       "evItems": {
-        "kozman": []
+        "kozman": [],
+        "tawaf": [
+          {
+            "id": "bgmo6xu",
+            "note": "",
+            "amount": 0
+          }
+        ]
       },
       "ev": {
-        "tawaf": 7
+        "tawaf": 0
       },
       "garageTop": [
         {
@@ -1147,5 +1154,5 @@
       ]
     }
   },
-  "savedAt": 1798026890804
+  "savedAt": 1798026918228
 }
