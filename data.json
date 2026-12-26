@@ -42,6 +42,12 @@
         "note": "Monthly credit",
         "from": "2026-10"
       }
+    ],
+    "log": [
+      {
+        "t": 1798314063127,
+        "x": "Added expense Tahany 600.00 (December 2026)"
+      }
     ]
   },
   "months": {
@@ -1112,6 +1118,15 @@
           "paidBy": "tamer",
           "split": [],
           "private": false
+        },
+        {
+          "id": "bg9hjoj",
+          "label": "Tahany",
+          "amount": 600,
+          "paidBy": "tamer",
+          "split": [],
+          "private": false,
+          "addedAt": 1798314063126
         }
       ],
       "adjustments": [
@@ -1170,5 +1185,5 @@
       ]
     }
   },
-  "savedAt": 1798026962080
+  "savedAt": 1798314066731
 }
